@@ -6,8 +6,8 @@
 //! Run with: `cargo run --example tutorial`
 
 use lau_categorical_homotopy::{
-    AbelianGroup, AgentProtocol, ExactSequence, Fibration, FundamentalGroupoid,
-    Homotopy, HomotopyGroup, Path, SparseMatrix, SyntheticType, TopologicalSpace, Transition,
+    AbelianGroup, AgentProtocol, ExactSequence, Fibration, FundamentalGroupoid, Homotopy,
+    HomotopyGroup, Path, SparseMatrix, SyntheticType, TopologicalSpace, Transition,
 };
 
 // ── Lesson 1: Topological Spaces ─────────────────────────────────────────────
@@ -25,9 +25,15 @@ fn lesson_1_topological_spaces() {
     println!("Circle S¹ (6 points):");
     println!("  points = {:?}", circle.points);
     println!("  adjacency = {:?}", circle.adjacency);
-    println!("  connected components = {:?}", circle.connected_components());
+    println!(
+        "  connected components = {:?}",
+        circle.connected_components()
+    );
     println!("  contractible? {}", circle.contractible());
-    println!("  Euler characteristic χ = {}", circle.euler_characteristic());
+    println!(
+        "  Euler characteristic χ = {}",
+        circle.euler_characteristic()
+    );
     println!("  dimension = {}", circle.dimension());
 
     // Interval [0, 1]: a tree (contractible)
@@ -35,12 +41,18 @@ fn lesson_1_topological_spaces() {
     println!("\nInterval [0,1] (4 points):");
     println!("  points = {:?}", interval.points);
     println!("  contractible? {}", interval.contractible());
-    println!("  Euler characteristic χ = {}", interval.euler_characteristic());
+    println!(
+        "  Euler characteristic χ = {}",
+        interval.euler_characteristic()
+    );
 
     // Discrete space: isolated points
     let discrete = TopologicalSpace::discrete(vec![0.0, 1.0, 2.0]);
     println!("\nDiscrete space {{0, 1, 2}}:");
-    println!("  connected components = {:?}", discrete.connected_components());
+    println!(
+        "  connected components = {:?}",
+        discrete.connected_components()
+    );
     println!("  contractible? {}", discrete.contractible());
     println!("  dimension = {}", discrete.dimension());
     println!();
@@ -68,7 +80,11 @@ fn lesson_2_paths() {
     let q = Path::new(vec![1.0, 1.5, 2.0]);
     let pq = p.concat(&q).unwrap();
     println!("\nPath q = [1.0, 1.5, 2.0]");
-    println!("Concatenated p·q = {:?} (length = {:.4})", pq.points, pq.length());
+    println!(
+        "Concatenated p·q = {:?} (length = {:.4})",
+        pq.points,
+        pq.length()
+    );
 
     // Failed concatenation (endpoints don't match)
     let r = Path::new(vec![0.5, 1.5]);
@@ -81,7 +97,11 @@ fn lesson_2_paths() {
     // Round trip: p · reverse(p) is a loop
     let loop_path = p.concat(&rev).unwrap();
     println!("p · reverse(p) = {:?} (a loop!)", loop_path.points);
-    println!("  start = {:.1}, end = {:.1}", loop_path.start(), loop_path.end());
+    println!(
+        "  start = {:.1}, end = {:.1}",
+        loop_path.start(),
+        loop_path.end()
+    );
 
     // Reparametrize to different resolution
     let reparam = p.reparametrize(5);
@@ -89,7 +109,11 @@ fn lesson_2_paths() {
 
     // Constant path
     let c = Path::constant(3.0, 4);
-    println!("Constant path at 3.0: {:?} (length = {:.4})", c.points, c.length());
+    println!(
+        "Constant path at 3.0: {:?} (length = {:.4})",
+        c.points,
+        c.length()
+    );
     println!();
 }
 
@@ -124,18 +148,27 @@ fn lesson_3_homotopies() {
     // Invalid homotopy: different endpoints
     let p3 = Path::new(vec![0.0, 0.5, 2.0]); // different endpoint
     let h_bad = Homotopy::new(p1.clone(), p3, 10);
-    println!("\nHomotopy with mismatched endpoint: valid? {}", h_bad.is_valid());
+    println!(
+        "\nHomotopy with mismatched endpoint: valid? {}",
+        h_bad.is_valid()
+    );
 
     // Relative homotopy
-    println!("\nRelative homotopy (fixed subspace {{0.0, 1.0}}): {}", h.relative(&[0.0, 1.0]));
+    println!(
+        "\nRelative homotopy (fixed subspace {{0.0, 1.0}}): {}",
+        h.relative(&[0.0, 1.0])
+    );
     println!();
 }
 
 // ── Lesson 4: Fundamental Groupoids ─────────────────────────────────────────
 //
-// The FundamentalGroupoid captures all paths up to homotopy equivalence.
+// The FundamentalGroupoid captures paths by homotopy class.
 // For contractible spaces, all paths between the same two points are homotopic.
-// For S¹, different winding numbers give different homotopy classes.
+// For a space with a cycle, the class id is offset by a winding heuristic:
+// the absolute number of crossings of the coordinate 0.5, times the number of
+// base points. It is a heuristic, not a winding number, and it does not
+// separate paths with different crossing counts.
 
 fn lesson_4_fundamental_groupoids() {
     println!("═══════════════════════════════════════════");
@@ -154,9 +187,12 @@ fn lesson_4_fundamental_groupoids() {
     let c2 = fg_interval.homotopy_class(&p2);
     println!("  class({:?}) = {}", p1.points, c1);
     println!("  class({:?}) = {}", p2.points, c2);
-    println!("  Same class? {} (all paths homotopic on contractible space)", c1 == c2);
+    println!(
+        "  Same class? {} (all paths homotopic on contractible space)",
+        c1 == c2
+    );
 
-    // On S¹, winding number matters
+    // On S¹, the class ids are offset by the winding heuristic
     let circle = TopologicalSpace::circle(8);
     let fg_circle = FundamentalGroupoid::new(circle.clone(), vec![0]);
     println!("\nFundamental groupoid of S¹:");
@@ -199,10 +235,30 @@ fn lesson_5_abelian_groups_and_exact_sequences() {
     let z2z3 = AbelianGroup::zn(2).direct_sum(&AbelianGroup::zn(3));
 
     println!("Abelian groups:");
-    println!("  trivial: rank={}, torsion={:?}, order={:?}", trivial.rank, trivial.torsion, trivial.order());
-    println!("  Z: rank={}, torsion={:?}, order={:?}", z.rank, z.torsion, z.order());
-    println!("  Z/5: rank={}, torsion={:?}, order={:?}", z5.rank, z5.torsion, z5.order());
-    println!("  Z/2 ⊕ Z/3: rank={}, torsion={:?}, order={:?}", z2z3.rank, z2z3.torsion, z2z3.order());
+    println!(
+        "  trivial: rank={}, torsion={:?}, order={:?}",
+        trivial.rank,
+        trivial.torsion,
+        trivial.order()
+    );
+    println!(
+        "  Z: rank={}, torsion={:?}, order={:?}",
+        z.rank,
+        z.torsion,
+        z.order()
+    );
+    println!(
+        "  Z/5: rank={}, torsion={:?}, order={:?}",
+        z5.rank,
+        z5.torsion,
+        z5.order()
+    );
+    println!(
+        "  Z/2 ⊕ Z/3: rank={}, torsion={:?}, order={:?}",
+        z2z3.rank,
+        z2z3.torsion,
+        z2z3.order()
+    );
 
     // Build a short exact sequence: 0 → Z → Z⊕Z → Z → 0
     let groups = vec![
@@ -214,12 +270,14 @@ fn lesson_5_abelian_groups_and_exact_sequences() {
     ];
     // Inclusion: Z → Z⊕Z maps generator to first component
     let incl = SparseMatrix {
-        rows: 2, cols: 1,
+        rows: 2,
+        cols: 1,
         entries: vec![(0, 0, 1), (1, 0, 0)],
     };
     // Projection: Z⊕Z → Z projects onto second component
     let proj = SparseMatrix {
-        rows: 1, cols: 2,
+        rows: 1,
+        cols: 2,
         entries: vec![(0, 1, 1)],
     };
     // Trivial maps at ends
@@ -235,8 +293,12 @@ fn lesson_5_abelian_groups_and_exact_sequences() {
 
 // ── Lesson 6: Homotopy Groups and Fibrations ────────────────────────────────
 //
-// The n-th homotopy group πₙ(X, x₀) classifies n-dimensional "loops" in X.
-// Fibrations (fiber bundles) give rise to long exact sequences of homotopy groups.
+// The n-th homotopy group πₙ(X, x₀) classifies n-dimensional "loops" in X;
+// this crate models it with one representative per class, so π₁ of a circle
+// has one element here rather than the integers.
+// Fibrations (fiber bundles) give rise to long exact sequences of homotopy
+// groups in the theory; the sequence this crate builds has zero boundary maps
+// and is a placeholder.
 
 fn lesson_6_homotopy_groups_and_fibrations() {
     println!("═══════════════════════════════════════════");
@@ -305,19 +367,45 @@ fn lesson_7_synthetic_types() {
     let higher = SyntheticType::higher(5);
 
     println!("Type hierarchy (h-levels):");
-    for (name, ty) in [("Contractible", &contractible), ("Proposition", &proposition),
-                        ("Set", &set), ("Groupoid", &groupoid), ("Higher(5)", &higher)] {
-        println!("  {}: h-level={}, is_prop={}, is_set={}, is_groupoid={}",
-            name, ty.h_level(), ty.is_prop(), ty.is_set(), ty.is_groupoid());
+    for (name, ty) in [
+        ("Contractible", &contractible),
+        ("Proposition", &proposition),
+        ("Set", &set),
+        ("Groupoid", &groupoid),
+        ("Higher(5)", &higher),
+    ] {
+        println!(
+            "  {}: h-level={}, is_prop={}, is_set={}, is_groupoid={}",
+            name,
+            ty.h_level(),
+            ty.is_prop(),
+            ty.is_set(),
+            ty.is_groupoid()
+        );
     }
 
     // Identity types: each type's equality type drops one h-level
     println!("\nIdentity type computation:");
-    println!("  Id(Contractible) = h-level {} (Contractible)", contractible.identity_type().h_level());
-    println!("  Id(Proposition)  = h-level {} (Contractible)", proposition.identity_type().h_level());
-    println!("  Id(Set)          = h-level {} (Proposition)", set.identity_type().h_level());
-    println!("  Id(Groupoid)     = h-level {} (Set)", groupoid.identity_type().h_level());
-    println!("  Id(Higher(5))    = h-level {} (Higher(4))", higher.identity_type().h_level());
+    println!(
+        "  Id(Contractible) = h-level {} (Contractible)",
+        contractible.identity_type().h_level()
+    );
+    println!(
+        "  Id(Proposition)  = h-level {} (Contractible)",
+        proposition.identity_type().h_level()
+    );
+    println!(
+        "  Id(Set)          = h-level {} (Proposition)",
+        set.identity_type().h_level()
+    );
+    println!(
+        "  Id(Groupoid)     = h-level {} (Set)",
+        groupoid.identity_type().h_level()
+    );
+    println!(
+        "  Id(Higher(5))    = h-level {} (Higher(4))",
+        higher.identity_type().h_level()
+    );
 
     // Truncation: lower a type to a specific h-level
     println!("\nTruncation of Higher(5):");
@@ -331,8 +419,9 @@ fn lesson_7_synthetic_types() {
 // ── Lesson 8: Agent Protocols as Higher Inductive Types ──────────────────────
 //
 // An AgentProtocol models communication as a higher inductive type.
-// States are points; transitions are paths. Protocol correctness means
-// all execution paths are homotopic (unique up to homotopy).
+// States are points; transitions are paths. Protocol correctness here means
+// reachability: every state is reachable from the first one. Uniqueness of
+// paths is not checked.
 
 fn lesson_8_agent_protocols() {
     println!("═══════════════════════════════════════════");
@@ -354,8 +443,10 @@ fn lesson_8_agent_protocols() {
     println!("  States: {:?}", proto.states);
     println!("  Transitions:");
     for t in &proto.transitions {
-        println!("    {} --[{}]--> {}",
-            proto.states[t.from_state], t.label, proto.states[t.to_state]);
+        println!(
+            "    {} --[{}]--> {}",
+            proto.states[t.from_state], t.label, proto.states[t.to_state]
+        );
     }
     println!("  Is correct? {}", proto.is_correct());
     println!("  Deadlock free? {}", proto.deadlock_free());
@@ -370,7 +461,7 @@ fn lesson_8_agent_protocols() {
     println!("\nLinear pipeline protocol:");
     println!("  Is correct? {}", good.is_correct());
     println!("  Deadlock free? {}", good.deadlock_free());
-    println!("  (Contractible path type => guaranteed deadlock-free)");
+    println!("  (a contractible path type answers deadlock_free() without looking at the graph)");
 
     // Protocol with verification paths
     let mut verified = AgentProtocol::new("verified-handshake", SyntheticType::set());
@@ -378,13 +469,27 @@ fn lesson_8_agent_protocols() {
     let v1 = verified.add_state("syn_sent");
     let v2 = verified.add_state("established");
     verified.add_transition(Transition::with_condition(v0, v1, "SYN", "init_ready"));
-    verified.add_transition(Transition::with_condition(v1, v2, "SYN-ACK", "ack_received"));
-    verified.verification_paths.push(Path::new(vec![0.0, 1.0, 2.0]));
+    verified.add_transition(Transition::with_condition(
+        v1,
+        v2,
+        "SYN-ACK",
+        "ack_received",
+    ));
+    verified
+        .verification_paths
+        .push(Path::new(vec![0.0, 1.0, 2.0]));
 
     println!("\nVerified handshake protocol:");
     println!("  States: {:?}", verified.states);
-    println!("  Verification paths: {}", verified.verification_paths.len());
-    println!("  Correct? {} Deadlock-free? {}", verified.is_correct(), verified.deadlock_free());
+    println!(
+        "  Verification paths: {}",
+        verified.verification_paths.len()
+    );
+    println!(
+        "  Correct? {} Deadlock-free? {}",
+        verified.is_correct(),
+        verified.deadlock_free()
+    );
     println!();
 }
 

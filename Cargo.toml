@@ -1,10 +1,18 @@
 [package]
 name = "lau-categorical-homotopy"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
-description = "Homotopy type theory meets agent systems — paths, homotopies, fundamental groupoids, and higher inductive types as agent communication protocols"
+description = "Finite 1-complexes, polyline paths and linear homotopies with path classes and h-levels, as a teaching-scale model of homotopy type theory for agent protocols."
 license = "MIT"
 repository = "https://github.com/SuperInstance/lau-categorical-homotopy"
+documentation = "https://docs.rs/lau-categorical-homotopy"
+readme = "README.md"
+# MSRV: the crate's own code uses only edition-2021 features; 1.71 is the highest
+# MSRV declared by the dependencies resolved on 2026-12-27 (serde 1.0.230 and
+# serde_json 1.0.157 both declare rust-version = "1.71").
+rust-version = "1.71"
+keywords = ["homotopy", "topology", "category-theory", "agent-protocol", "math-education"]
+categories = ["mathematics", "science"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
